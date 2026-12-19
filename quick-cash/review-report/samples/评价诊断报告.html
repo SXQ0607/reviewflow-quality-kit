@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>示例家居旗舰店（虚构） · 电商评价诊断报告 RF-20261220-0816DA</title>
+<style>
+/* ReviewFlow 评价诊断报告 · 打印样式（A4，可直接由 Chrome 打印为 PDF） */
+@page {
+  size: A4;
+  margin: 11mm 12mm 12mm 12mm;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
+  color: #1f2430;
+  font-size: 10pt;
+  line-height: 1.55;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.page {
+  page-break-after: always;
+  break-after: page;
+  position: relative;
+}
+.page:last-child { page-break-after: auto; break-after: auto; }
+
+/* ---------- 通用 ---------- */
+h1, h2, h3, h4 { margin: 0; font-weight: 700; letter-spacing: .2px; }
+
+.sec-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  border-bottom: 2px solid #0f766e;
+  padding-bottom: 6px;
+  margin-bottom: 14px;
+}
+.sec-head .t { font-size: 15pt; color: #0b3d3a; }
+.sec-head .t small {
+  font-size: 8.5pt; color: #0f766e; font-weight: 600;
+  margin-right: 8px; letter-spacing: 1px;
+}
+.sec-head .r { font-size: 8pt; color: #8a93a3; }
+
+.lead { font-size: 10.5pt; color: #3b4252; margin: 0 0 12px; }
+.muted { color: #7b8494; }
+.tiny { font-size: 7.5pt; line-height: 1.5; color: #7b8494; }
+.mono { font-family: "Noto Sans Mono CJK SC", "DejaVu Sans Mono", monospace; }
+
+.card {
+  border: 1px solid #e2e6ee;
+  border-radius: 8px;
+  padding: 12px 14px;
+  background: #fff;
+}
+.tag {
+  display: inline-block;
+  font-size: 7.5pt;
+  padding: 1px 7px;
+  border-radius: 20px;
+  background: #eef6f5;
+  color: #0f766e;
+  border: 1px solid #cfe6e3;
+  margin-right: 4px;
+}
+.tag.warn { background: #fff5e8; color: #b45309; border-color: #f3d9b5; }
+.tag.danger { background: #fdeeee; color: #b91c1c; border-color: #f3c9c9; }
+.tag.gray { background: #f2f4f7; color: #5b6472; border-color: #e2e6ee; }
+
+/* ---------- 封面 ---------- */
+.cover {
+  padding-top: 6mm;
+  display: flex;
+  flex-direction: column;
+  min-height: 262mm;
+}
+.cover-bar {
+  height: 8px;
+  background: linear-gradient(90deg, #0f766e 0%, #14b8a6 55%, #99f6e4 100%);
+  border-radius: 4px;
+  margin-bottom: 22mm;
+}
+.cover .eyebrow {
+  font-size: 9pt; letter-spacing: 3px; color: #0f766e; font-weight: 700;
+  margin-bottom: 10px;
+}
+.cover h1 {
+  font-size: 34pt; line-height: 1.2; color: #0b3d3a; margin-bottom: 10px;
+}
+.cover .sub {
+  font-size: 12pt; color: #4b5563; margin-bottom: 24px;
+}
+.cover .kicker {
+  font-size: 10pt; color: #6b7280; border-left: 3px solid #14b8a6;
+  padding-left: 10px; margin-bottom: 26px;
+}
+.meta-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  border-top: 1px solid #e2e6ee;
+  margin-bottom: 18px;
+}
+.meta-grid .cell {
+  padding: 9px 4px;
+  border-bottom: 1px solid #eef1f6;
+  display: flex;
+  gap: 10px;
+}
+.meta-grid .k { width: 74px; color: #8a93a3; font-size: 8.5pt; flex: none; }
+.meta-grid .v { font-size: 9.5pt; color: #1f2430; font-weight: 600; }
+
+.badge-row { display: flex; gap: 12px; align-items: stretch; }
+.badge {
+  flex: 1;
+  border-radius: 10px;
+  padding: 12px 14px;
+  background: #0f766e;
+  color: #fff;
+}
+.badge.alt { background: #f2f7f6; color: #0b3d3a; border: 1px solid #cfe6e3; }
+.badge .n { font-size: 24pt; font-weight: 700; line-height: 1.1; }
+.badge .l { font-size: 8.5pt; opacity: .85; }
+
+.includes {
+  border-top: 1px solid #e2e6ee;
+  padding-top: 12px;
+  margin-bottom: 6mm;
+}
+.includes .inc-h {
+  font-size: 8.5pt; letter-spacing: 1px; color: #0f766e; font-weight: 700; margin-bottom: 8px;
+}
+.inc-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 18px;
+}
+.inc-grid div { font-size: 8.8pt; color: #3b4252; }
+
+.cover-foot {
+  margin-top: auto;
+  font-size: 7.5pt;
+  color: #8a93a3;
+  border-top: 1px solid #e2e6ee;
+  padding-top: 8px;
+}
+
+/* ---------- 指标块 ---------- */
+.tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 14px; }
+.tile {
+  border: 1px solid #e2e6ee;
+  border-radius: 8px;
+  padding: 9px 10px;
+  background: #fbfcfd;
+}
+.tile .n { font-size: 17pt; font-weight: 700; color: #0b3d3a; line-height: 1.2; }
+.tile .n small { font-size: 8pt; font-weight: 400; color: #8a93a3; }
+.tile .l { font-size: 7.5pt; color: #7b8494; margin-top: 2px; }
+
+ul.findings { margin: 0; padding-left: 16px; }
+ul.findings li { margin-bottom: 6px; }
+ul.findings li b { color: #0b3d3a; }
+
+/* ---------- 表格 ---------- */
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; vertical-align: top; }
+table.grid th {
+  background: #f2f7f6;
+  color: #0b3d3a;
+  font-size: 8.5pt;
+  font-weight: 700;
+  padding: 7px 8px;
+  border-bottom: 1px solid #d6e5e2;
+}
+table.grid td {
+  padding: 7px 8px;
+  border-bottom: 1px solid #eef1f6;
+  font-size: 9pt;
+}
+table.grid tr:nth-child(even) td { background: #fcfdfd; }
+table.grid.compact td, table.grid.compact th { padding: 4.5px 6px; font-size: 8pt; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.center { text-align: center; }
+
+/* ---------- 质检卡 ---------- */
+.score-wrap { display: flex; gap: 16px; align-items: center; margin-bottom: 14px; }
+.score-ring {
+  width: 108px; height: 108px; border-radius: 50%;
+  background: conic-gradient(#0f766e var(--p), #e8eef0 0);
+  display: flex; align-items: center; justify-content: center;
+  flex: none;
+}
+.score-ring .inner {
+  width: 84px; height: 84px; border-radius: 50%; background: #fff;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.score-ring .inner b { font-size: 20pt; color: #0b3d3a; line-height: 1; }
+.score-ring .inner span { font-size: 7pt; color: #8a93a3; }
+.score-note { font-size: 9pt; color: #3b4252; }
+.score-note b { color: #0b3d3a; }
+
+.veto-note {
+  margin-top: 10px;
+  border-left: 3px solid #b91c1c;
+  background: #fdf6f6;
+  padding: 8px 12px;
+  font-size: 8.5pt;
+  color: #7f1d1d;
+}
+
+/* ---------- 条形图 ---------- */
+.bars { margin: 0; }
+.bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.bar-row .lab { width: 96px; font-size: 8.5pt; color: #3b4252; flex: none; }
+.bar-row .track { flex: 1; height: 12px; background: #f0f3f6; border-radius: 6px; overflow: hidden; }
+.bar-row .fill { height: 100%; background: #14b8a6; border-radius: 6px; }
+.bar-row .fill.teal { background: #0f766e; }
+.bar-row .fill.amber { background: #f59e0b; }
+.bar-row .fill.red { background: #dc2626; }
+.bar-row .val { width: 88px; text-align: right; font-size: 8pt; color: #6b7280; flex: none; white-space: nowrap; }
+
+/* ---------- 聚类卡 ---------- */
+.cluster {
+  border: 1px solid #e2e6ee;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+.cluster .top { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.cluster .rank {
+  width: 20px; height: 20px; border-radius: 5px; background: #0f766e; color: #fff;
+  font-size: 8.5pt; font-weight: 700; display: flex; align-items: center; justify-content: center;
+  flex: none;
+}
+.cluster .name { font-size: 11pt; font-weight: 700; color: #0b3d3a; }
+.cluster .stat { font-size: 8pt; color: #6b7280; margin-left: auto; }
+.cluster .quote {
+  border-left: 2px solid #cfe6e3;
+  padding: 2px 0 2px 8px;
+  margin: 4px 0 6px;
+  font-size: 8.5pt;
+  color: #3b4252;
+}
+.cluster .quote .meta { color: #9aa3b2; font-size: 7pt; }
+.cluster .kv { font-size: 8.5pt; margin: 2px 0; }
+.cluster .kv b { color: #0b3d3a; }
+
+/* ---------- 卖点卡 ---------- */
+.sell { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.sell .item {
+  border: 1px solid #e2e6ee; border-left: 4px solid #14b8a6;
+  border-radius: 6px; padding: 10px 12px;
+  page-break-inside: avoid; break-inside: avoid;
+}
+.sell .item h4 { font-size: 10.5pt; color: #0b3d3a; margin-bottom: 4px; }
+.sell .item p { margin: 3px 0; font-size: 8.8pt; color: #3b4252; }
+.sell .item .lbl { color: #0f766e; font-weight: 700; font-size: 8.2pt; }
+
+/* ---------- 话术 ---------- */
+.scripts { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.script {
+  border: 1px solid #e2e6ee;
+  border-radius: 6px;
+  padding: 8px 10px;
+  page-break-inside: avoid; break-inside: avoid;
+  background: #fff;
+}
+.script .h { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+.script .no {
+  font-size: 7.5pt; font-weight: 700; color: #fff; background: #0f766e;
+  border-radius: 4px; padding: 1px 5px;
+}
+.script .scene { font-size: 8pt; color: #0b3d3a; font-weight: 700; }
+.script .txt { font-size: 8.8pt; color: #2b3240; line-height: 1.55; }
+.script .tip { font-size: 7.2pt; color: #8a93a3; margin-top: 4px; }
+
+.notice {
+  margin-top: 10px;
+  background: #f6f9f9;
+  border: 1px dashed #cfe6e3;
+  border-radius: 6px;
+  padding: 8px 11px;
+  font-size: 8pt;
+  color: #445;
+}
+.notice b { color: #0b3d3a; }
+
+/* ---------- 附录 ---------- */
+table.appendix td, table.appendix th { padding: 3.5px 4px; line-height: 1.45; }
+table.appendix th { font-size: 7.4pt; }
+table.appendix td { font-size: 7.4pt; white-space: nowrap; }
+table.appendix td.txt { color: #3b4252; white-space: normal; }
+
+/* ---------- 声明 ---------- */
+.declare h3 { font-size: 10pt; color: #0b3d3a; margin: 12px 0 5px; }
+.declare p, .declare li { font-size: 8.8pt; color: #3b4252; }
+.declare ul { margin: 2px 0 0; padding-left: 16px; }
+.stamp {
+  margin-top: 14px;
+  border: 1px solid #e2e6ee;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 8.2pt;
+  color: #4b5563;
+  background: #fbfcfd;
+}
+
+</style>
+</head>
+<body>
+
+<section class="page cover">
+  <div class="cover-bar"></div>
+  <div class="eyebrow">REVIEWFLOW · 评价诊断报告</div>
+  <h1>电商评价诊断报告</h1>
+  <div class="sub">20 条评价 · 5 类问题聚类 · 10 条客服话术 · 5 项改进动作</div>
+  <div class="kicker">把差评拆成可执行的动作：谁来做、查什么、改哪里、多久验收。</div>
+  <div class="meta-grid">
+    <div class="cell"><div class="k">店铺</div><div class="v">示例家居旗舰店（虚构）</div></div>
+    <div class="cell"><div class="k">主推款</div><div class="v">折叠收纳箱三件套（虚构）</div></div>
+    <div class="cell"><div class="k">样本区间</div><div class="v">2026-09-24 ~ 2026-12-15</div></div>
+    <div class="cell"><div class="k">样本量</div><div class="v">20 条（全部为合成评价）</div></div>
+    <div class="cell"><div class="k">分析引擎</div><div class="v">rules-keyword-v1</div></div>
+    <div class="cell"><div class="k">生成时间</div><div class="v">2026-12-20 03:25</div></div>
+    <div class="cell"><div class="k">报告编号</div><div class="v mono">RF-20261220-0816DA</div></div>
+    <div class="cell"><div class="k">数据性质</div><div class="v">合成数据（公开基准集）</div></div>
+  </div>
+  <div class="badge-row">
+    <div class="badge">
+      <div class="n">100<span style="font-size:11pt">/100</span></div>
+      <div class="l">六维质检总分 · 通过（≥80）</div>
+    </div>
+    <div class="badge alt">
+      <div class="n">60.0%</div>
+      <div class="l">差评占比（12/20 条，1-2 星）</div>
+    </div>
+    <div class="badge alt">
+      <div class="n">物流</div>
+      <div class="l">Top1 问题类目（3 条，占差评 25.0%）</div>
+    </div>
+  </div>
+  <div class="includes">
+    <div class="inc-h">本报告包含</div>
+    <div class="inc-grid">
+      <div>① 六维质检卡：脱敏/计数两项一票否决，未过不交付</div>
+      <div>② Top 5 差评聚类：根因 + 责任角色 + 验收口径</div>
+      <div>③ 3 个可打的卖点：每条都带评价原文证据</div>
+      <div>④ 10 条客服话术：按场景分类，可直接复制发送</div>
+      <div>⑤ 5 项改进动作：谁做、改什么、多久验收</div>
+      <div>⑥ 逐条明细 + 脱敏说明 + 免责声明</div>
+    </div>
+  </div>
+  <div class="cover-foot">
+    本报告全部基于公开合成评价集（quality_baseline.json）生成，不含任何真实买家信息，也不代表任何真实店铺的经营数据。<br>
+    报告不含爬虫抓取内容，不含平台官方结论；所有结论需商家结合实际业务核实后使用。脱敏方式与免责声明见末页。
+  </div>
+</section>
+
+<section class="page">
+  <div class="sec-head"><div class="t"><small>01</small>一页看懂：本期问题出在哪</div><div class="r">RF-20261220-0816DA · 2026-09-24 ~ 2026-12-15</div></div>
+  <div class="tiles"><div class="tile"><div class="n">20 <small>条</small></div><div class="l">样本总量</div></div><div class="tile"><div class="n">60.0 <small>%</small></div><div class="l">差评占比</div></div><div class="tile"><div class="n">2.5 <small>/5</small></div><div class="l">平均星级</div></div><div class="tile"><div class="n">5 <small>类</small></div><div class="l">问题聚类</div></div><div class="tile"><div class="n">3 <small>条</small></div><div class="l">多标签评价</div></div></div>
+  <div class="card" style="background:#f6f9f9;border-color:#cfe6e3;margin-bottom:14px;">
+    <div style="font-size:8pt;color:#0f766e;font-weight:700;margin-bottom:4px;">核心结论</div>
+    <div style="font-size:10.5pt;color:#0b3d3a;line-height:1.6;">物流（3 条）与 包装（3 条）合计占全部差评的 50.0%，是本月最该先修的两处；差评共 12 条，其中 1 星 6 条，属于「改流程当天就能见效」的问题。质量类 2 条差评均指向短期故障，存在批次性风险，需要质检介入而不是靠客服话术。</div>
+  </div>
+  <h3 style="font-size:11pt;color:#0b3d3a;margin:0 0 8px;">5 条关键发现</h3>
+  <ul class="findings"><li><b>差评结构清晰</b>：12 条差评（1-2 星）落在 5 个类目上，Top2 类目就占了 50.0%，先修这两处收益最大。</li><li><b>1 星差评最伤转化</b>：6 条 1 星评价涉及物流、包装、质量，其中「用了两周就坏」这类描述会被后来的买家当成质量信号。</li><li><b>多标签容易漏信号</b>：3 条评价同时命中两个以上类目（如物流+包装+客服），只取一个标签会低估连锁问题。</li><li><b>好评虽少但集中在三处</b>：5 条好评分别肯定包装、客服、物流，可直接转成详情页与主图的差异化文案。</li><li><b>隐私与边界未丢条</b>：含手机号/邮箱/长编号的 2 条评价已 100% 脱敏后正常归类，计数与样本量完全对齐。</li></ul>
+  <h3 style="font-size:10.5pt;color:#0b3d3a;margin:14px 0 6px;">本期优先级（按投入产出排序，先做前两条）</h3>
+  <table class="grid compact">
+    <thead><tr><th class="center" style="width:30px">#</th><th style="width:56px">类目</th>
+    <th style="width:56px" class="num">条数</th><th>先做什么</th>
+    <th style="width:76px">责任人</th><th class="center" style="width:44px">时限</th></tr></thead>
+    <tbody><tr><td class='center'><b>1</b></td><td><b>物流</b></td><td class='num'>3</td><td>拉取近 30 天「出库超 24h 未揽收」订单清单逐单确认卡点，并把异常件交接给固定跟单人。</td><td>仓储物流组</td><td class='center'>7 天</td></tr><tr><td class='center'><b>2</b></td><td><b>包装</b></td><td class='num'>3</td><td>按品类固化打包标准（外箱层数 / 护角 / 缓冲层数），在打包台贴单核对并抽检 50 单记录破损率。</td><td>仓储打包组</td><td class='center'>10 天</td></tr><tr><td class='center'><b>3</b></td><td><b>质量</b></td><td class='num'>2</td><td>回捞故障件做同批次复测，锁定供应商批次号并统计不良率，48 小时内出结论。</td><td>质检与供应链</td><td class='center'>14 天</td></tr></tbody>
+  </table>
+  <div class="notice" style="margin-top:12px;">
+    <b>怎么读这份报告：</b>第 04-05 页是问题聚类（可直接派活），第 06 页是可打的卖点，第 07 页是能直接复制粘贴的客服话术，
+    第 08 页是 5 项改进动作（含责任人与验收指标），第 09-10 页是逐条明细与脱敏说明。
+  </div>
+  <div class="notice" style="margin-top:8px;border-style:solid;background:#fff;">
+    <b>数据口径：</b>差评 = 1-3 星且归类非「其他」；好评 = 4-5 星；多标签 = 除主标签外还命中其他类目。
+    本报告样本 20 条为公开合成数据，用于演示分析流程与报告结构，不代表真实店铺。
+  </div>
+</section>
+
+<section class="page">
+  <div class="sec-head"><div class="t"><small>02</small>六维质检卡：这份报告本身合格吗</div><div class="r">RF-01 量表 · 通过线 80 分</div></div>
+  <div class="score-wrap">
+    <div class="score-ring" style="--p:100%">
+      <div class="inner"><b style="color:#0f766e">100</b><span>/ 100 分</span></div>
+    </div>
+    <div class="score-note">
+      <div style="font-size:12pt;font-weight:700;color:#0f766e;margin-bottom:4px;">质检结论：通过</div>
+      评分依据公开量表 QUALITY_RUBRIC.md 的 6 个维度，分数全部由程序按事实核对得出（脱敏扫描、计数对账、文本规则检查），
+      不是主观打分。其中「脱敏完整性」「计数一致性」为一票否决项：任一不达标，整份报告直接退回重做，不交付客户。
+    </div>
+  </div>
+  <table class="grid">
+    <thead><tr><th style="width:38px" class="center">#</th><th style="width:110px">维度</th>
+    <th style="width:46px" class="center">权重</th><th style="width:62px" class="center">得分</th>
+    <th style="width:74px" class="center">状态</th><th>依据（可复核）</th></tr></thead>
+    <tbody><tr><td class='center'>1</td><td><b>归类准确率</b></td><td class='center'>30</td><td class='center'><b>30</b>/30</td><td class='center'><span class="tag">达标</span></td><td>对照标注集核验 20 条，归类正确 20 条，准确率 100.0%（通过线 90%）</td></tr><tr><td class='center'>2</td><td><b>脱敏完整性</b></td><td class='center'>20</td><td class='center'><b>20</b>/20</td><td class='center'><span class="tag">达标</span></td><td>20 条评价全部扫描无残留（手机号/邮箱/证件号/12 位以上编号），本次实际命中并脱敏 2 条</td></tr><tr><td class='center'>3</td><td><b>计数一致性</b></td><td class='center'>10</td><td class='center'><b>10</b>/10</td><td class='center'><span class="tag">达标</span></td><td>类目分布求和 20 = 样本总数 20；Top 聚类求和 12 = 差评数 12</td></tr><tr><td class='center'>4</td><td><b>建议可执行性</b></td><td class='center'>20</td><td class='center'><b>20</b>/20</td><td class='center'><span class="tag">达标</span></td><td>全部建议均含执行对象与动作（谁查什么/改什么），无空话</td></tr><tr><td class='center'>5</td><td><b>回复模板得体</b></td><td class='center'>10</td><td class='center'><b>10</b>/10</td><td class='center'><span class="tag">达标</span></td><td>10 条话术均不含赔偿承诺、不推诿，可直接发送给买家</td></tr><tr><td class='center'>6</td><td><b>边界处理</b></td><td class='center'>10</td><td class='center'><b>10</b>/10</td><td class='center'><span class="tag">达标</span></td><td>输入 20 条 → 输出 20 条，无丢失/重复；长文本 0 条未截断；边界用例 13 条全部归类成功</td></tr></tbody>
+  </table>
+  <div class="veto-note">
+    <b>一票否决判定：</b>脱敏完整性 = 20/20，计数一致性 = 10/10。
+    两项均通过，报告可交付。
+  </div>
+  
+  <div class="notice" style="margin-top:10px;">
+    <b>人工抽检记录（交付前完成）：</b>按下表随机抽 5 条，逐条核对「原文 → 归类 → 建议」是否对得上；
+    抽检表随报告一起交付，判定栏留空由审核人签字填写。
+  </div>
+  <table class="grid compact" style="margin-top:6px;">
+    <thead><tr><th class="center" style="width:30px">#</th><th style="width:48px">编号</th>
+    <th class="center" style="width:40px">星级</th><th style="width:50px">引擎归类</th>
+    <th>原文（脱敏后）</th><th class="center" style="width:96px">人工判定</th></tr></thead>
+    <tbody><tr><td class='center'>1</td><td class='mono'>R01</td><td class='center'>2</td><td class='center'>物流</td><td class='tiny'>快递晚了两天，物流信息一直不更新。</td><td class='center tiny' style='white-space:nowrap;'>□一致　□不一致</td></tr><tr><td class='center'>2</td><td class='mono'>R06</td><td class='center'>5</td><td class='center'>包装</td><td class='tiny'>包装很严实，一点没坏。</td><td class='center tiny' style='white-space:nowrap;'>□一致　□不一致</td></tr><tr><td class='center'>3</td><td class='mono'>R11</td><td class='center'>5</td><td class='center'>客服</td><td class='tiny'>客服态度不错，问题解决了。</td><td class='center tiny' style='white-space:nowrap;'>□一致　□不一致</td></tr><tr><td class='center'>4</td><td class='mono'>R15</td><td class='center'>1</td><td class='center'>描述</td><td class='tiny'>页面说有赠品，收到没有。</td><td class='center tiny' style='white-space:nowrap;'>□一致　□不一致</td></tr><tr><td class='center'>5</td><td class='mono'>R20</td><td class='center'>3</td><td class='center'>物流</td><td class='tiny'>这款产品我买了三次，第一次物流慢，第二次包装破，第三次质量出问题，但客服每次都处理得很好，所以还是给好评，希望商…</td><td class='center tiny' style='white-space:nowrap;'>□一致　□不一致</td></tr></tbody>
+  </table>
+  <div class="notice" style="margin-top:10px;border-style:solid;background:#fff;">
+    <b>说明：</b>本卡评的是「报告质量」（归类是否准、有没有漏隐私、建议能不能直接执行），
+    不是店铺评分。店铺经营指标请看第 03 页的评价结构。
+  </div>
+</section>
+
+<section class="page">
+  <div class="sec-head"><div class="t"><small>03</small>评价结构：先看清盘面，再谈改进</div><div class="r">样本 20 条 · 平均 2.5 星</div></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+    <div class="card">
+      <div style="font-size:9.5pt;font-weight:700;color:#0b3d3a;margin-bottom:8px;">星级分布</div>
+      <div class="bars"><div class="bar-row"><div class="lab">★★★★★ 5 星</div><div class="track"><div class="fill teal" style="width:50.0%"></div></div><div class="val">3 条 · 15.0%</div></div><div class="bar-row"><div class="lab">★★★★☆ 4 星</div><div class="track"><div class="fill teal" style="width:33.3%"></div></div><div class="val">2 条 · 10.0%</div></div><div class="bar-row"><div class="lab">★★★☆☆ 3 星</div><div class="track"><div class="fill amber" style="width:50.0%"></div></div><div class="val">3 条 · 15.0%</div></div><div class="bar-row"><div class="lab">★★☆☆☆ 2 星</div><div class="track"><div class="fill red" style="width:100.0%"></div></div><div class="val">6 条 · 30.0%</div></div><div class="bar-row"><div class="lab">★☆☆☆☆ 1 星</div><div class="track"><div class="fill red" style="width:100.0%"></div></div><div class="val">6 条 · 30.0%</div></div></div>
+    </div>
+    <div class="card">
+      <div style="font-size:9.5pt;font-weight:700;color:#0b3d3a;margin-bottom:8px;">好评 / 中评 / 差评</div>
+      <div class="tiles" style="grid-template-columns:repeat(3,1fr);margin-bottom:10px;">
+        <div class="tile"><div class="n">5</div><div class="l">好评（4-5 星）</div></div>
+        <div class="tile"><div class="n">3</div><div class="l">中评（3 星）</div></div>
+        <div class="tile"><div class="n">12</div><div class="l">差评（1-2 星）</div></div>
+      </div>
+      <div class="tiny">好评率 25.0% · 差评率 60.0%。
+      差评里 6 条为 1 星，是转化率最大的流失点。</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px;">
+    <div style="font-size:9.5pt;font-weight:700;color:#0b3d3a;margin-bottom:8px;">类目分布（全部 20 条）</div>
+    <div class="bars"><div class="bar-row"><div class="lab">物流</div><div class="track"><div class="fill red" style="width:100.0%"></div></div><div class="val">5 条 · 25.0%</div></div><div class="bar-row"><div class="lab">包装</div><div class="track"><div class="fill red" style="width:80.0%"></div></div><div class="val">4 条 · 20.0%</div></div><div class="bar-row"><div class="lab">客服</div><div class="track"><div class="fill teal" style="width:60.0%"></div></div><div class="val">3 条 · 15.0%</div></div><div class="bar-row"><div class="lab">描述</div><div class="track"><div class="fill teal" style="width:60.0%"></div></div><div class="val">3 条 · 15.0%</div></div><div class="bar-row"><div class="lab">质量</div><div class="track"><div class="fill red" style="width:60.0%"></div></div><div class="val">3 条 · 15.0%</div></div><div class="bar-row"><div class="lab">其他</div><div class="track"><div class="fill teal" style="width:40.0%"></div></div><div class="val">2 条 · 10.0%</div></div></div>
+    <div class="tiny" style="margin-top:8px;">计数对账：各类目求和 20 条 = 样本总数 20 条
+    ✔ 一致；差评 12 条全部进入聚类，无遗漏、无重复计数。</div>
+  </div>
+
+  <table class="grid compact" style="margin-top:14px;">
+    <thead><tr><th style="width:70px">类目</th><th style="width:56px" class="num">条数</th>
+    <th style="width:56px" class="num">占比</th><th>问题方向</th></tr></thead>
+    <tbody><tr><td>物流</td><td class='num'>5</td><td class='num'>25.0%</td><td>出库-揽收链路存在断点：承诺时效与实际出库节奏不匹配，异常件没有专人跟进。…</td></tr><tr><td>包装</td><td class='num'>4</td><td class='num'>20.0%</td><td>缓冲不足且打包标准未固化：同类商品不同打包人做法不一致，运输颠簸直接伤到商品…</td></tr><tr><td>客服</td><td class='num'>3</td><td class='num'>15.0%</td><td>响应时效与口径双缺失：首响超时叠加退换流程解释不清，把小问题拖成差评。…</td></tr><tr><td>描述</td><td class='num'>3</td><td class='num'>15.0%</td><td>页面信息与实物存在落差：尺寸/颜色/赠品三处表述模糊或未兑现。…</td></tr><tr><td>质量</td><td class='num'>3</td><td class='num'>15.0%</td><td>耐用性不达标：短期使用即出现故障，说明来料或出厂检验环节有漏检。…</td></tr><tr><td>其他</td><td class='num'>2</td><td class='num'>10.0%</td><td>以好评/中性反馈为主，无需专项整改…</td></tr></tbody>
+  </table>
+
+  <div class="notice" style="margin-top:12px;">
+    <b>多标签为什么重要：</b>本次有 3 条评价同时命中多个类目。例如「物流慢而且包装也破了，客服还不回」，
+    只归为物流就会漏掉包装与客服两条整改线索；报告在聚类里保留了全部命中标签，避免信息丢失。
+  </div>
+  <div class="notice" style="margin-top:8px;border-style:solid;background:#fff;">
+    <b>差评集中度：</b>Top2 类目占全部差评的 50.0%（6/12 条），
+    其余类目多在 1-2 条量级。建议资源按 <b>6:3:1</b> 分配——六成精力修 Top2（改流程即可，不花钱），
+    三成做质检复测（需供应商配合），一成处理长尾细节（改页面）。
+  </div>
+</section>
+
+<section class="page">
+  <div class="sec-head"><div class="t"><small>04</small>Top 5 差评聚类：问题到底出在哪个环节</div><div class="r">差评 12 条 · 归为 5 类</div></div>
+  <table class="grid compact" style="margin-bottom:12px;">
+    <thead><tr><th class="center" style="width:34px">#</th><th style="width:66px">类目</th>
+    <th class="num" style="width:52px">条数</th><th class="num" style="width:66px">占差评</th>
+    <th class="num" style="width:52px">1 星</th><th class="center" style="width:64px">严重度</th><th>责任角色</th></tr></thead>
+    <tbody><tr><td class='center'><b>1</b></td><td><b>物流</b></td><td class='num'>3</td><td class='num'>25.0%</td><td class='num'>2</td><td class='center'><span class='tag danger'>高</span></td><td>仓储物流组</td></tr><tr><td class='center'><b>2</b></td><td><b>包装</b></td><td class='num'>3</td><td class='num'>25.0%</td><td class='num'>1</td><td class='center'><span class='tag danger'>高</span></td><td>仓储打包组</td></tr><tr><td class='center'><b>3</b></td><td><b>质量</b></td><td class='num'>2</td><td class='num'>16.7%</td><td class='num'>2</td><td class='center'><span class='tag danger'>高</span></td><td>质检与供应链</td></tr><tr><td class='center'><b>4</b></td><td><b>描述</b></td><td class='num'>2</td><td class='num'>16.7%</td><td class='num'>1</td><td class='center'><span class='tag warn'>中</span></td><td>运营与美工</td></tr><tr><td class='center'><b>5</b></td><td><b>客服</b></td><td class='num'>2</td><td class='num'>16.7%</td><td class='num'>0</td><td class='center'><span class='tag warn'>中</span></td><td>客服组</td></tr></tbody>
+  </table>
+  <div class="tiny" style="margin-bottom:8px;">严重度 = 类目权重 × 条数 + 1 星条数，≥8 为高，4-7 为中，&lt;4 为低。</div>
+  
+      <div class="cluster">
+        <div class="top">
+          <div class="rank">1</div><div class="name">物流</div>
+          <span class="tag danger">严重度 高</span>
+          <div class="stat">3 条 · 占差评 25.0% · 其中 1 星 2 条</div>
+        </div>
+        <div class="quote">“快递送错地址了，等了很久才转过来。”<div class="meta">R02 · 1 星 · 2026-09-29</div></div><div class="quote">“物流慢而且包装也破了，客服还不回。”<div class="meta">R17 · 1 星 · 2026-12-03 · 另含标签：客服、包装</div></div>
+        <div class='kv'><b>连带信号：</b>包装、客服</div>
+        <div class="kv"><b>根因判断：</b>出库-揽收链路存在断点：承诺时效与实际出库节奏不匹配，异常件没有专人跟进。</div>
+        <div class="kv"><b>先做什么：</b>拉取近 30 天「出库超 24h 未揽收」订单清单逐单确认卡点，并把异常件交接给固定跟单人。</div>
+        <div class="kv"><b>验收口径：</b>30 天内物流类差评占比从当前水平降到 ≤20% · 责任人：仓储物流组</div>
+      </div>
+  
+      <div class="cluster">
+        <div class="top">
+          <div class="rank">2</div><div class="name">包装</div>
+          <span class="tag danger">严重度 高</span>
+          <div class="stat">3 条 · 占差评 25.0% · 其中 1 星 1 条</div>
+        </div>
+        <div class="quote">“包装里面没有缓冲，边角都磕坏了。”<div class="meta">R05 · 1 星 · 2026-10-12 · 另含标签：质量</div></div><div class="quote">“收到的时候纸箱已经破了。”<div class="meta">R04 · 2 星 · 2026-10-08</div></div>
+        <div class='kv'><b>连带信号：</b>质量</div>
+        <div class="kv"><b>根因判断：</b>缓冲不足且打包标准未固化：同类商品不同打包人做法不一致，运输颠簸直接伤到商品。</div>
+        <div class="kv"><b>先做什么：</b>按品类固化打包标准（外箱层数 / 护角 / 缓冲层数），在打包台贴单核对并抽检 50 单记录破损率。</div>
+        <div class="kv"><b>验收口径：</b>抽检 50 单外箱破损率 ≤2% · 责任人：仓储打包组</div>
+      </div>
+  
+      <div class="cluster">
+        <div class="top">
+          <div class="rank">3</div><div class="name">质量</div>
+          <span class="tag danger">严重度 高</span>
+          <div class="stat">2 条 · 占差评 16.7% · 其中 1 星 2 条</div>
+        </div>
+        <div class="quote">“第二次使用就坏了，质量需要改进。”<div class="meta">R07 · 1 星 · 2026-10-23</div></div><div class="quote">“用了两周出现故障，无法使用。”<div class="meta">R08 · 1 星 · 2026-10-28</div></div>
+        
+        <div class="kv"><b>根因判断：</b>耐用性不达标：短期使用即出现故障，说明来料或出厂检验环节有漏检。</div>
+        <div class="kv"><b>先做什么：</b>回捞故障件做同批次复测，锁定供应商批次号并统计不良率，48 小时内出结论。</div>
+        <div class="kv"><b>验收口径：</b>同批次复测不良率 ≤1%，并完成供应商书面反馈 · 责任人：质检与供应链</div>
+      </div>
+</section>
+
+<section class="page">
+  <div class="sec-head"><div class="t"><small>05</small>Top 5 差评聚类（续）与隐性风险</div><div class="r">第 3-5 名 · 中评回访</div></div>
+  
+      <div class="cluster">
+        <div class="top">
+          <div class="rank">4</div><div class="name">描述</div>
+          <span class="tag warn">严重度 中</span>
+          <div class="stat">2 条 · 占差评 16.7%</div>
+        </div>
+        <div class="quote">“页面说有赠品，收到没有。”<div class="meta">R15 · 1 星 · 2026-11-25</div></div>
+        <div class="kv"><b>根因判断：</b>页面信息与实物存在落差：尺寸/颜色/赠品三处表述模糊或未兑现。</div>
+        <div class="kv"><b>先做什么：</b>重拍尺寸对照表与自然光实拍图，核对赠品清单与实际随单物料，不一致的当天改页面或补发。</div>
+        <div class="kv"><b>验收口径：</b>描述类差评占比 ≤10%，页面退货原因中「与描述不符」清零 · 责任人：运营与美工</div>
+      </div>
+      <div class="cluster">
+        <div class="top">
+          <div class="rank">5</div><div class="name">客服</div>
+          <span class="tag warn">严重度 中</span>
+          <div class="stat">2 条 · 占差评 16.7%</div>
+        </div>
+        <div class="quote">“客服回复太慢，等了一天。”<div class="meta">R10 · 2 星 · 2026-11-05</div></div>
+        <div class="kv"><b>根因判断：</b>响应时效与口径双缺失：首响超时叠加退换流程解释不清，把小问题拖成差评。</div>
+        <div class="kv"><b>先做什么：</b>设定首响 60 秒班次目标，并把退换流程做成 3 步图文话术，客服统一口径直接发送。</div>
+        <div class="kv"><b>验收口径：</b>首响 60 秒内达标率 ≥90%，退换类追问下降 50% · 责任人：客服组</div>
+      </div>
+  
+  <div class="card" style="background:#fffbf4;border-color:#f3d9b5;">
+    <div style="font-size:9.5pt;font-weight:700;color:#b45309;margin-bottom:4px;">
+      别忽略中评：1 条 3 星评价里还藏着未爆的问题
+    </div>
+    <div class="quote" style="border-left-color:#f3d9b5;">“这款产品我买了三次，第一次物流慢，第二次包装破，第三次质量出问题，但客服每次都处理得很好，所以还是给好评，希望商家把前三个环节都改进一下，另外建议详情页把尺寸标注得更清楚一些。”
+      <div class="meta">R20 · 3 星 · 2026-12-15 · 命中标签：物流、描述、包装、客服、质量</div></div>
+    <div class="tiny">3 星评价在后台报表里通常被算作中评，不进入差评看板，但这类买家往往还愿意沟通，是最容易被挽回的一批人。
+    建议对命中多条标签的中评单独建一个回访清单，成本低、见效快。</div>
+  </div>
+  <div class="notice" style="margin-top:10px;">
+    <b>问题传导链：</b>物流延迟 → 买家主动问客服 → 客服首响慢/口径不清 → 情绪升级 → 1 星差评。
+    这条链上三处（物流、客服、包装）在同一批差评里反复同时出现，说明不是单点故障，而是「发货-沟通-包装」没形成闭环。
+    先把首响时效和出库时效这两件事钉死，能同时压掉物流与客服两类差评。
+  </div>
+</section>
+
+<section class="page">
+  <div class="sec-head"><div class="t"><small>06</small>3 个可打的差异化卖点</div><div class="r">从好评里找证据，不从文案里找形容词</div></div>
+  <p class="lead">卖点必须能被评价原文支撑，否则详情页写得再漂亮也会被差评反噬。以下 3 条都来自本次样本中的真实好评（合成数据），可直接改写进主图与详情页。</p>
+  <div class="sell">
+    <div class="item">
+      <h4>1. 包装扎实，适合送礼与易碎品类</h4>
+      <p><span class="lbl">为什么成立：</span>有买家专门提到「包装很严实，一点没坏」，对送礼/易碎场景是强决策点。</p>
+      <p><span class="lbl">证据：</span>“包装很严实，一点没坏。”<span class="muted">（R06 · ★★★★★ · 2026-10-19）</span></p>
+      <p><span class="lbl">怎么用：</span>在详情页加「加固包装」说明与开箱实拍；礼盒款单独标注「加护角 + 双层缓冲」。</p>
+    </div>
+    <div class="item">
+      <h4>2. 服务响应快，是差异化的软实力</h4>
+      <p><span class="lbl">为什么成立：</span>买家主动表扬「问题解决了」，说明服务能兜住问题，这是同类白牌卖家普遍欠缺的。</p>
+      <p><span class="lbl">证据：</span>“客服态度不错，问题解决了。”<span class="muted">（R11 · ★★★★★ · 2026-11-09）</span></p>
+      <p><span class="lbl">怎么用：</span>详情页「售后保障」模块写清「工作日 9:00-22:00 在线，首响 60 秒内」；客服首句带上这句承诺。</p>
+    </div>
+    <div class="item">
+      <h4>3. 发货速度快，可直接写进主图</h4>
+      <p><span class="lbl">为什么成立：</span>有买家明确提到「第二天就到了」，这是可验证的时效证据，比「闪电发货」的空话更可信。</p>
+      <p><span class="lbl">证据：</span>“配送挺快的，第二天就到了。”<span class="muted">（R03 · ★★★★★ · 2026-10-03）</span></p>
+      <p><span class="lbl">怎么用：</span>主图文案改为「16:00 前下单当日出库」；详情页标注常用线路的平均签收时长。</p>
+    </div></div>
+  <h3 style="font-size:10.5pt;color:#0b3d3a;margin:14px 0 6px;">把卖点落到三个位置（照抄即可）</h3>
+  <table class="grid compact">
+    <thead><tr><th style="width:88px">位置</th><th>写什么</th><th style="width:150px">不要写什么</th></tr></thead>
+    <tbody>
+      <tr><td><b>主图第 1 张</b></td><td>用 6-8 个字点出最强卖点（如「加固包装 一点不坏」），角标放实测尺寸</td>
+          <td>不堆「秒杀/限量」等与卖点无关的促销词</td></tr>
+      <tr><td><b>详情页首屏</b></td><td>3 条卖点各写一行，每条后面跟一句评价原话（脱敏后）作为证据</td>
+          <td>不写「行业第一」「永久保修」「百分百满意」</td></tr>
+      <tr><td><b>客服首句</b></td><td>「质量问题按平台规则包退换，我们 9:00-22:00 在线，首响 60 秒内」</td>
+          <td>不承诺赔偿金额、不承诺好评、不要求删评</td></tr>
+    </tbody>
+  </table>
+  <div class="notice" style="margin-top:12px;">
+    <b>使用边界：</b>卖点表述需与实物一致，不得写成「行业第一」「永久保修」等无法兑现的承诺；
+    上架文案最终以商家核实后的实际能力为准。本页不含竞品对比结论——竞品数据需由商家提供后再做对照。
+  </div>
+</section>
+
+<section class="page">
+  <div class="sec-head"><div class="t"><small>07</small>10 条客服回复话术</div><div class="r">可直接复制，按场景取用</div></div>
+  <p class="lead">话术统一遵守三条：先认问题、给明确时间点、只走平台规则内的处理方式。不承诺赔偿金额，不推诿，不诱导改评价。</p>
+  <div class="scripts">
+    <div class="script">
+      <div class="h"><span class="no">01</span><span class="scene">物流延迟·首次回复</span>
+      <span class="tag gray" style="margin-left:auto">物流</span></div>
+      <div class="txt">您好，很抱歉物流让您久等了。我们已向快递方发起查件并核对单号，今天内给您明确进展；若确认异常，会按平台规则为您补发或退款。</div>
+      <div class="tip">使用提示：先认错再给时间点，不给「尽快」这类模糊承诺。</div>
+    </div>
+    <div class="script">
+      <div class="h"><span class="no">02</span><span class="scene">物流延迟·已查件未果</span>
+      <span class="tag gray" style="margin-left:auto">物流</span></div>
+      <div class="txt">您好，看到您反馈配送延迟。我们已记录该线路时效问题，并同步承运商整改；后续订单会优先安排更快的线路，感谢您的耐心。</div>
+      <div class="tip">使用提示：先认错再给时间点，不给「尽快」这类模糊承诺。</div>
+    </div>
+    <div class="script">
+      <div class="h"><span class="no">03</span><span class="scene">外箱破损·有商品损伤</span>
+      <span class="tag gray" style="margin-left:auto">包装</span></div>
+      <div class="txt">您好，包装破损让您体验变差了，非常抱歉。我们已把该品类打包标准升级为加护角+双层缓冲，也会为您的这单安排补发配件。</div>
+      <div class="tip">使用提示：先确认商品是否受损，再谈补发，避免二次承诺。</div>
+    </div>
+    <div class="script">
+      <div class="h"><span class="no">04</span><span class="scene">外箱破损·商品完好</span>
+      <span class="tag gray" style="margin-left:auto">包装</span></div>
+      <div class="txt">您好，看到外箱破损的反馈。我们正在抽检同批次打包质量，并把问题反馈给仓储；如商品有损伤，请拍照发我们，按平台规则处理。</div>
+      <div class="tip">使用提示：先确认商品是否受损，再谈补发，避免二次承诺。</div>
+    </div>
+    <div class="script">
+      <div class="h"><span class="no">05</span><span class="scene">短期故障·引导售后</span>
+      <span class="tag gray" style="margin-left:auto">质量</span></div>
+      <div class="txt">您好，商品出现故障确实不应该，抱歉给您添麻烦。请通过平台售后入口发起申请，我们会按平台规则为您换新或退款，并同步质检复查同批次。</div>
+      <div class="tip">使用提示：一律走平台售后入口，不在聊天里私下承诺赔偿金额。</div>
+    </div>
+    <div class="script">
+      <div class="h"><span class="no">06</span><span class="scene">耐用性差·送检中</span>
+      <span class="tag gray" style="margin-left:auto">质量</span></div>
+      <div class="txt">您好，收到您关于耐用性的反馈。我们已把该批次送检复核，处理结果会同步给您；售后申请我们优先处理，不让您久等。</div>
+      <div class="tip">使用提示：一律走平台售后入口，不在聊天里私下承诺赔偿金额。</div>
+    </div>
+    <div class="script">
+      <div class="h"><span class="no">07</span><span class="scene">色差尺寸不符·退换</span>
+      <span class="tag gray" style="margin-left:auto">描述</span></div>
+      <div class="txt">您好，实物与页面描述有差异是我们的责任。已安排重新拍摄并补充尺寸对照表；您的这单可按平台规则退换，运费按规则承担。</div>
+      <div class="tip">使用提示：承认差异并说明页面已改，给出可执行的退换路径。</div>
+    </div>
+    <div class="script">
+      <div class="h"><span class="no">08</span><span class="scene">赠品未发·补寄</span>
+      <span class="tag gray" style="margin-left:auto">描述</span></div>
+      <div class="txt">您好，赠品未随单发出是我们的疏漏。已核实库存并安排补寄，单号出来后同步给您，抱歉让您多等。</div>
+      <div class="tip">使用提示：承认差异并说明页面已改，给出可执行的退换路径。</div>
+    </div>
+    <div class="script">
+      <div class="h"><span class="no">09</span><span class="scene">回复慢·接手承诺</span>
+      <span class="tag gray" style="margin-left:auto">客服</span></div>
+      <div class="txt">您好，回复不及时是我们的问题，抱歉。您的诉求我已接手，今天内给到明确方案；后续进度我会主动同步，不用您反复追问。</div>
+      <div class="tip">使用提示：把流程拆成可照做的步骤，减少来回追问。</div>
+    </div>
+    <div class="script">
+      <div class="h"><span class="no">10</span><span class="scene">退换步骤不清·流程说明</span>
+      <span class="tag gray" style="margin-left:auto">客服</span></div>
+      <div class="txt">您好，退换步骤没讲清楚让您多跑了流程，很抱歉。这里再说明一次：平台订单页→申请售后→选择退换→填写原因，我们收到后 24 小时内审核。</div>
+      <div class="tip">使用提示：把流程拆成可照做的步骤，减少来回追问。</div>
+    </div></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;">
+    <div class="card" style="padding:9px 11px;">
+      <div style="font-size:9pt;font-weight:700;color:#0b3d3a;margin-bottom:4px;">回复顺序（按损失排序）</div>
+      <div class="tiny" style="color:#3b4252;line-height:1.7;">
+        ① 1 星且带图的差评（转化杀伤最大）→ 6 小时内<br>
+        ② 1 星纯文字差评 → 12 小时内<br>
+        ③ 2 星差评 → 24 小时内<br>
+        ④ 3 星中评（还有挽回空间）→ 48 小时内轻触达<br>
+        ⑤ 好评 → 只点赞或一句话致谢，不打扰
+      </div>
+    </div>
+    <div class="card" style="padding:9px 11px;">
+      <div style="font-size:9pt;font-weight:700;color:#b91c1c;margin-bottom:4px;">三句话绝对不说</div>
+      <div class="tiny" style="color:#3b4252;line-height:1.7;">
+        ✗「这个价格你还想怎样」——把责任推给价格<br>
+        ✗「一定赔您」——超出平台规则的私下承诺，后续无法兑现<br>
+        ✗「麻烦您删一下评价」——诱导改评，违反平台规则<br>
+        统一改为：认问题 → 给时间点 → 引导平台售后入口。
+      </div>
+    </div>
+  </div>
+  <div class="notice" style="margin-top:10px;">
+    <b>使用规则：</b>① 差评 24 小时内回复，越晚越难挽回；② 同一买家不要重复复制同一段话，容易被判定为机器回复；
+    ③ 不在聊天里承诺「一定赔」「全额退」，一律引导到平台售后入口按规则处理；④ 不要求买家删评或改评，沟通只解决商品与服务问题。
+  </div>
+</section>
+
+<section class="page">
+  <div class="sec-head"><div class="t"><small>08</small>5 条改进动作：把结论变成排期</div><div class="r">每条都写明谁做、做什么、怎么验收、多久</div></div>
+  <p class="lead">改进动作按「本周能启动」为标准筛选，避免写成需要预算审批的大工程。建议直接贴进团队周会看板。</p>
+  <table class="grid">
+    <thead><tr><th class="center" style="width:30px">#</th><th style="width:52px">类目</th>
+    <th>具体动作</th><th style="width:78px">责任人</th><th style="width:132px">验收指标</th>
+    <th class="center" style="width:44px">时限</th><th style="width:96px">依据</th></tr></thead>
+    <tbody><tr><td class='center'><b>1</b></td><td><b>物流</b></td><td>拉取近 30 天「出库超 24h 未揽收」订单清单逐单确认卡点，并把异常件交接给固定跟单人。</td><td>仓储物流组</td><td>30 天内物流类差评占比从当前水平降到 ≤20%</td><td class='center'>7 天</td><td class='tiny'>对应 3 条差评（占差评 25.0%）</td></tr><tr><td class='center'><b>2</b></td><td><b>包装</b></td><td>按品类固化打包标准（外箱层数 / 护角 / 缓冲层数），在打包台贴单核对并抽检 50 单记录破损率。</td><td>仓储打包组</td><td>抽检 50 单外箱破损率 ≤2%</td><td class='center'>10 天</td><td class='tiny'>对应 3 条差评（占差评 25.0%）</td></tr><tr><td class='center'><b>3</b></td><td><b>质量</b></td><td>回捞故障件做同批次复测，锁定供应商批次号并统计不良率，48 小时内出结论。</td><td>质检与供应链</td><td>同批次复测不良率 ≤1%，并完成供应商书面反馈</td><td class='center'>14 天</td><td class='tiny'>对应 2 条差评（占差评 16.7%）</td></tr><tr><td class='center'><b>4</b></td><td><b>描述</b></td><td>重拍尺寸对照表与自然光实拍图，核对赠品清单与实际随单物料，不一致的当天改页面或补发。</td><td>运营与美工</td><td>描述类差评占比 ≤10%，页面退货原因中「与描述不符」清零</td><td class='center'>10 天</td><td class='tiny'>对应 2 条差评（占差评 16.7%）</td></tr><tr><td class='center'><b>5</b></td><td><b>客服</b></td><td>设定首响 60 秒班次目标，并把退换流程做成 3 步图文话术，客服统一口径直接发送。</td><td>客服组</td><td>首响 60 秒内达标率 ≥90%，退换类追问下降 50%</td><td class='center'>7 天</td><td class='tiny'>对应 2 条差评（占差评 16.7%）</td></tr></tbody>
+  </table>
+  <div class="notice" style="margin-top:12px;">
+    <b>执行节奏建议：</b>第 1 周先动物流与客服（改流程即可，不花钱）；第 2 周改包装（要买缓冲材料）；
+    第 2-3 周做质检复测（要供应商配合）；第 3 周完成详情页改版（要重拍）。
+    下一期报告可对比「同类目差评条数」与「1 星占比」两项，直接看改进是否生效。
+  </div>
+  <div class="notice" style="margin-top:8px;border-style:solid;background:#fff;">
+    <b>不承诺效果：</b>以上动作针对本次样本暴露的具体问题，执行后评价结构的变化还受价格、流量结构、竞品动作影响，
+    本报告不承诺评分提升、销量提升或差评清零。
+  </div>
+  <h3 style="font-size:10.5pt;color:#0b3d3a;margin:14px 0 6px;">30 天复盘清单（照勾即可）</h3>
+  <table class="grid compact">
+    <thead><tr><th class="center" style="width:30px">□</th><th style="width:132px">复盘项</th><th>看什么</th><th style="width:96px">数据来源</th></tr></thead>
+    <tbody>
+      <tr><td class="center">□</td><td>Top2 类目差评条数</td><td>物流/包装类差评是否下降，1 星是否减少</td><td>本期报告 vs 下期</td></tr>
+      <tr><td class="center">□</td><td>首响达标率</td><td>60 秒内响应的会话占比是否 ≥90%</td><td>客服后台会话记录</td></tr>
+      <tr><td class="center">□</td><td>外箱破损率</td><td>抽检 50 单中破损单数是否 ≤1</td><td>仓库抽检记录</td></tr>
+      <tr><td class="center">□</td><td>描述类退货原因</td><td>「与描述不符」是否清零</td><td>售后原因统计</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="page">
+  <div class="sec-head"><div class="t"><small>09</small>附录：逐条明细（脱敏后）</div><div class="r">20 条 · 与输入一一对应</div></div>
+  <table class="grid appendix">
+    <thead><tr><th style="width:38px">编号</th><th style="width:54px">日期</th>
+    <th class="center" style="width:58px">星级</th><th class="center" style="width:44px">主标签</th>
+    <th class="center" style="width:40px">情感</th><th style="width:86px">全部标签</th><th>脱敏后原文</th></tr></thead>
+    <tbody><tr><td class='mono'>R01</td><td class='mono'>2026-09-24</td><td class='center'>★★☆☆☆</td><td class='center'>物流</td><td class='center'>差评</td><td class='tiny'>物流</td><td class='txt'>快递晚了两天，物流信息一直不更新。</td></tr><tr><td class='mono'>R02</td><td class='mono'>2026-09-29</td><td class='center'>★☆☆☆☆</td><td class='center'>物流</td><td class='center'>差评</td><td class='tiny'>物流</td><td class='txt'>快递送错地址了，等了很久才转过来。</td></tr><tr><td class='mono'>R03</td><td class='mono'>2026-10-03</td><td class='center'>★★★★★</td><td class='center'>物流</td><td class='center'>好评</td><td class='tiny'>物流</td><td class='txt'>配送挺快的，第二天就到了。</td></tr><tr><td class='mono'>R04</td><td class='mono'>2026-10-08</td><td class='center'>★★☆☆☆</td><td class='center'>包装</td><td class='center'>差评</td><td class='tiny'>包装</td><td class='txt'>收到的时候纸箱已经破了。</td></tr><tr><td class='mono'>R05</td><td class='mono'>2026-10-12</td><td class='center'>★☆☆☆☆</td><td class='center'>包装</td><td class='center'>差评</td><td class='tiny'>包装、质量</td><td class='txt'>包装里面没有缓冲，边角都磕坏了。</td></tr><tr><td class='mono'>R06</td><td class='mono'>2026-10-19</td><td class='center'>★★★★★</td><td class='center'>包装</td><td class='center'>好评</td><td class='tiny'>包装</td><td class='txt'>包装很严实，一点没坏。</td></tr><tr><td class='mono'>R07</td><td class='mono'>2026-10-23</td><td class='center'>★☆☆☆☆</td><td class='center'>质量</td><td class='center'>差评</td><td class='tiny'>质量</td><td class='txt'>第二次使用就坏了，质量需要改进。</td></tr><tr><td class='mono'>R08</td><td class='mono'>2026-10-28</td><td class='center'>★☆☆☆☆</td><td class='center'>质量</td><td class='center'>差评</td><td class='tiny'>质量</td><td class='txt'>用了两周出现故障，无法使用。</td></tr><tr><td class='mono'>R09</td><td class='mono'>2026-11-02</td><td class='center'>★★★★☆</td><td class='center'>质量</td><td class='center'>好评</td><td class='tiny'>质量</td><td class='txt'>质量不错，比想象中好。</td></tr><tr><td class='mono'>R10</td><td class='mono'>2026-11-05</td><td class='center'>★★☆☆☆</td><td class='center'>客服</td><td class='center'>差评</td><td class='tiny'>客服</td><td class='txt'>客服回复太慢，等了一天。</td></tr><tr><td class='mono'>R11</td><td class='mono'>2026-11-09</td><td class='center'>★★★★★</td><td class='center'>客服</td><td class='center'>好评</td><td class='tiny'>客服</td><td class='txt'>客服态度不错，问题解决了。</td></tr><tr><td class='mono'>R12</td><td class='mono'>2026-11-13</td><td class='center'>★★☆☆☆</td><td class='center'>客服</td><td class='center'>差评</td><td class='tiny'>客服</td><td class='txt'>售后没解释清楚退换步骤。</td></tr><tr><td class='mono'>R13</td><td class='mono'>2026-11-17</td><td class='center'>★★☆☆☆</td><td class='center'>描述</td><td class='center'>差评</td><td class='tiny'>描述</td><td class='txt'>颜色和描述有差异，尺寸也不太合适。</td></tr><tr><td class='mono'>R14</td><td class='mono'>2026-11-21</td><td class='center'>★★★★☆</td><td class='center'>描述</td><td class='center'>好评</td><td class='tiny'>描述</td><td class='txt'>实际尺寸和描述一致。</td></tr><tr><td class='mono'>R15</td><td class='mono'>2026-11-25</td><td class='center'>★☆☆☆☆</td><td class='center'>描述</td><td class='center'>差评</td><td class='tiny'>描述</td><td class='txt'>页面说有赠品，收到没有。</td></tr><tr><td class='mono'>R16</td><td class='mono'>2026-11-29</td><td class='center'>★★★☆☆</td><td class='center'>其他</td><td class='center'>中评</td><td class='tiny'>其他</td><td class='txt'>暂时没有更多意见。</td></tr><tr><td class='mono'>R17</td><td class='mono'>2026-12-03</td><td class='center'>★☆☆☆☆</td><td class='center'>物流</td><td class='center'>差评</td><td class='tiny'>物流、客服、包装</td><td class='txt'>物流慢而且包装也破了，客服还不回。</td></tr><tr><td class='mono'>R18</td><td class='mono'>2026-12-07</td><td class='center'>★★★☆☆</td><td class='center'>其他</td><td class='center'>中评</td><td class='tiny'>其他</td><td class='txt'>请联系我 【手机号】，订单 【单号】。</td></tr><tr><td class='mono'>R19</td><td class='mono'>2026-12-11</td><td class='center'>★★☆☆☆</td><td class='center'>包装</td><td class='center'>差评</td><td class='tiny'>包装</td><td class='txt'>邮箱 【邮箱】 反馈：包装破损严重。</td></tr><tr><td class='mono'>R20</td><td class='mono'>2026-12-15</td><td class='center'>★★★☆☆</td><td class='center'>物流</td><td class='center'>中评</td><td class='tiny'>物流、描述、包装、客服、质量</td><td class='txt'>这款产品我买了三次，第一次物流慢，第二次包装破，第三次质量出问题，但客服每次都处理得很好，所以还是给好评，希望商家把前三个环节都改进一下，另外建议详情页把尺寸标注得更清楚一些。</td></tr></tbody>
+  </table>
+  <div class="tiny" style="margin-top:8px;">
+    脱敏命中统计：手机号 1 处、单号 1 处、邮箱 1 处。原文中的手机号、邮箱、证件号、12 位以上编号、带标签的姓名与地址均已替换为【类型】占位符；
+    替换不改变条数，明细行数 = 输入行数 = 20。
+  </div>
+  <h3 style="font-size:10pt;color:#0b3d3a;margin:12px 0 5px;">字段口径（避免下期对比时口径漂移）</h3>
+  <table class="grid compact">
+    <thead><tr><th style="width:66px">字段</th><th style="width:210px">定义</th><th>怎么用</th></tr></thead>
+    <tbody>
+      <tr><td><b>主标签</b></td><td>一条评价只取一个主类目</td><td>用于统计占比与聚类，保证计数不重复</td></tr>
+      <tr><td><b>全部标签</b></td><td>命中阈值以上的所有类目（可多个）</td><td>用于发现连锁问题，不进占比分母</td></tr>
+      <tr><td><b>情感</b></td><td>4-5 星=好评，3 星=中评，1-2 星=差评</td><td>与平台星级口径一致，避免自我感觉良好</td></tr>
+      <tr><td><b>边界用例</b></td><td>空泛 / 超长 / 多标签 / 含隐私 四类</td><td>必须全部归类成功且不丢条，否则报告退回</td></tr>
+      <tr><td><b>计数对账</b></td><td>类目求和 = 样本总数；聚类求和 = 差评数</td><td>任一不成立即一票否决</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="page declare">
+  <div class="sec-head"><div class="t"><small>10</small>脱敏处理与免责声明</div><div class="r">RF-20261220-0816DA</div></div>
+  <h3>一、数据来源与性质</h3>
+  <ul>
+    <li>本报告样本为公开基准集 <b>quality_baseline.json</b> 中的 <b>20 条合成评价</b>，用于演示分析流程与报告结构。</li>
+    <li>样本中的手机号、邮箱、订单号、姓名、地址均为<b>虚构或已脱敏</b>，不对应任何真实买家、真实订单。</li>
+    <li>报告生成过程<b>不访问任何电商平台、不抓取任何页面、不使用任何真实客户数据</b>。</li>
+    <li>本报告不代表平台官方结论，也不构成法律、财务或经营决策建议。</li>
+  </ul>
+
+  <h3>二、脱敏方式</h3>
+  <ul>
+    <li>识别并替换：手机号、固定电话、邮箱、证件号、12 位以上长编号（订单/快递单号）、带标签的姓名与收货地址、社交账号。</li>
+    <li>替换为统一占位符：<span class="mono">【手机号】【邮箱】【证件号】【单号】【姓名】【地址】【账号】</span>，不保留任何可复原字段。</li>
+    <li>脱敏后做二次扫描：残留检查为 0 才允许出报告；未通过则整份报告退回，不交付。</li>
+    <li>原始 CSV 仅在本地生成过程中使用，交付后按《交付 SOP》删除，不做二次留存、不用于训练。</li>
+  </ul>
+
+  <h3>三、边界与免责</h3>
+  <ul>
+    <li>归类结果基于关键词规则或大模型判断，可能与商家人工判断存在差异，<b>结论需商家结合业务实际核实</b>。</li>
+    <li>报告不承诺评分提升、销量提升、差评删除或流量扶持；<b>不提供删差评、刷单、刷好评、诱导改评等任何违规服务</b>。</li>
+    <li>若样本量过小（&lt;30 条）或时间跨度过短，结论仅作参考，建议拉长样本区间后复购。</li>
+    <li>报告内的改进动作由商家自行决定是否执行，执行后果由商家承担。</li>
+  </ul>
+
+  <h3>四、我们不做的事（合规底线）</h3>
+  <ul>
+    <li><b>不删差评</b>：不提供、不协助任何删差评、折叠差评、批量投诉评价的服务。</li>
+    <li><b>不刷单、不刷好评</b>：不提供刷单、刷好评、虚假交易、诱导好评的任何方案。</li>
+    <li><b>不承诺评分</b>：不承诺店铺评分、DSR、销量、流量或排名提升，只交付分析结论与可执行动作。</li>
+    <li><b>不碰平台账号</b>：不需要、也不索取商家的平台账号密码与后台登录权限。</li>
+  </ul>
+
+  <h3>五、复购与对比</h3>
+  <ul>
+    <li>建议按月复购，用同一口径出「对比版」：只对比同类目差评条数、1 星占比、话术响应率三项，避免口径漂移。</li>
+    <li>复购时请保留本报告编号，历史编号会作为对比基线；上一期原始数据不再留存，只保留统计结果。</li>
+  </ul>
+
+  <div class="stamp">
+    <b>交付信息</b><br>
+    报告编号：RF-20261220-0816DA　|　生成时间：2026-12-20 03:25　|　分析引擎：rules-keyword-v1<br>
+    六维质检：100/100 （通过）　|　报告版本：v1.0.0<br>
+    交付物：HTML 报告（可浏览器打开/打印）、PDF 报告、逐条明细表、抽检表
+  </div>
+  <div class="tiny" style="margin-top:10px;">
+    本报告由 ReviewFlow 评价诊断工具生成。工具开源方法论见 reviewflow-quality-kit（MIT）。
+    如需复购或对比下一期，请保留本报告编号，我们按同一口径出对比版。
+  </div>
+</section>
+
+</body>
+</html>
